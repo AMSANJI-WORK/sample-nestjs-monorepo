@@ -1,0 +1,25 @@
+{
+  "name": "@sample/worker",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "node --import tsx --watch src/main.ts",
+    "start": "node dist/src/main.js",
+    "ops": "node --import tsx src/main.ts",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src test",
+    "test": "node --import tsx --test test/*.unit.ts",
+    "test:e2e": "node --import tsx --test test/*.integration.ts",
+    "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build"
+  },
+  "dependencies": {
+    "@sample/contracts": "workspace:*",
+    "bullmq": "5.65.0",
+    "pg": "8.16.3"
+  },
+  "devDependencies": {
+    "@types/pg": "8.15.6",
+    "tsx": "4.21.0"
+  }
+}

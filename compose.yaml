@@ -1,0 +1,83 @@
+name: fulfilment-lab
+
+x-app: &app
+  image: fulfilment-lab:${LAB_TAG:-current}
+  build:
+    context: .
+    dockerfile: infra/Dockerfile
+  init: true
+  profiles: [full]
+  environment: &service-env
+    DATABASE_URL: postgres://postgres:demo@db:5432/postgres
+    REDIS_URL: redis://cache:6379
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_PASSWORD: demo
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - '127.0.0.1:55432:5432'
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres']
+      interval: 2s
+      timeout: 2s
+      retries: 20
+  cache:
+    image: redis:7-alpine
+    ports:
+      - '127.0.0.1:56379:6379'
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 2s
+      timeout: 2s
+      retries: 20
+  api:
+    <<: *app
+    command: ['sh', '-c', 'node apps/api/dist/migrate.js && exec node apps/api/dist/main.js']
+    environment:
+      <<: *service-env
+      BIND_ADDRESS: '0.0.0.0'
+    ports:
+      - '127.0.0.1:3201:3201'
+    depends_on:
+      db: { condition: service_healthy }
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:3201/health').then(r=>process.exit(r.ok?0:1))",
+        ]
+      interval: 3s
+      timeout: 2s
+      retries: 20
+  worker:
+    <<: *app
+    command: ['node', 'apps/worker/dist/src/main.js']
+    depends_on:
+      api: { condition: service_healthy }
+      cache: { condition: service_healthy }
+  provider:
+    <<: *app
+    command: ['node', 'apps/provider-simulator/dist/main.js']
+    environment:
+      PROVIDER_HOST: '0.0.0.0'
+      PROVIDER_DB: /tmp/sandbox.sqlite
+    ports:
+      - '127.0.0.1:3202:3202'
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:3202/health').then(r=>process.exit(r.ok?0:1))",
+        ]
+      interval: 3s
+      timeout: 2s
+      retries: 20
+volumes:
+  pgdata:

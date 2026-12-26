@@ -1,0 +1,27 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "globalPassThroughEnv": [
+    "DATABASE_URL",
+    "REDIS_URL",
+    "TEST_DATABASE_URL",
+    "PORT",
+    "API_PORT",
+    "PROVIDER_PORT",
+    "PROVIDER_DB",
+    "PROVIDER_FAULT",
+    "PROVIDER_HOST",
+    "PROVIDER_SECRET",
+    "NODE_ENV",
+    "DEMO_SINK_OFFLINE",
+    "BIND_ADDRESS",
+    "WORKER_DATABASE_URL",
+    "TEST_REDIS_URL"
+  ],
+  "tasks": {
+    "build": { "dependsOn": ["^build"], "outputs": ["dist/**"] },
+    "typecheck": { "dependsOn": ["^build"] },
+    "test": { "dependsOn": ["^build"], "cache": false },
+    "test:e2e": { "dependsOn": ["build"], "cache": false },
+    "start": { "cache": false, "persistent": true }
+  }
+}

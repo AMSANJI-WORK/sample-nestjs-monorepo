@@ -1,0 +1,19 @@
+{
+  "name": "@sample/provider-simulator",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit",
+    "start": "node dist/main.js",
+    "dev": "pnpm build && pnpm start",
+    "demo": "pnpm build && node dist/demo.js",
+    "test": "pnpm build && node --test dist/*.spec.js",
+    "test:e2e": "pnpm demo"
+  },
+  "dependencies": {
+    "@sample/provider-client": "workspace:*",
+    "fastify": "5.12.10",
+    "zod": "4.6.7"
+  }
+}
